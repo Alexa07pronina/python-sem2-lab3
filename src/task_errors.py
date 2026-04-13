@@ -16,7 +16,7 @@ class TaskValidationError(Exception):
         if extra:
             parts.append(extra)
 
-        super().__init__(";".join(parts))
+        super().__init__(",".join(parts))
 
 
 class InvalidPriorityError(TaskValidationError):

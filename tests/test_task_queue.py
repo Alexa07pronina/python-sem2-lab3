@@ -5,14 +5,8 @@ from src.source.file_source import FileSource
 from src.source.generate_source import GeneratorSource
 
 
-def test_task_queue_creation():
-    """TaskQueue создаётся с задачами из GeneratorSource."""
-    queue = TaskQueue(GeneratorSource(3, seed=1))
-    assert len(queue) == 3
-
-
 def test_task_queue_empty():
-    """Пустая очередь: без источника или нулевая генерация."""
+    """Пустая очередь: без источника или нулевая генерация"""
     assert len(TaskQueue(None)) == 0
     assert list(TaskQueue(None)) == []
 
@@ -22,7 +16,7 @@ def test_task_queue_empty():
 
 
 def test_task_queue_iterable(tmp_path):
-    """TaskQueue поддерживает итерацию (фиксированные payload из файла)."""
+    """TaskQueue поддерживает итерацию"""
     path = tmp_path / "tasks.txt"
     path.write_text(
         '{"payload": {"i": 0}}\n{"payload": {"i": 1}}\n{"payload": {"i": 2}}\n',
@@ -36,17 +30,16 @@ def test_task_queue_iterable(tmp_path):
 
 
 def test_task_queue_supports_list():
-    """TaskQueue совместим с list()."""
+    """TaskQueue совместим с list()"""
     queue = TaskQueue(GeneratorSource(3, seed=42))
-
+    assert len(queue)==3
     result = list(queue)
-
     assert len(result) == 3
     assert all(isinstance(t, Task) for t in result)
 
 
 def test_task_queue_supports_sum(tmp_path):
-    """Сумма приоритетов по обходу очереди."""
+    """Сумма приоритетов по обходу очереди"""
     path = tmp_path / "priorities.txt"
     path.write_text(
         '{"payload": {}, "priority": 1}\n'
@@ -62,15 +55,15 @@ def test_task_queue_supports_sum(tmp_path):
 
 
 def test_task_queue_repeated_iteration():
-    """Повторный обход без материализации всего списка в очереди."""
+    """Повторный обход """
     queue = TaskQueue(GeneratorSource(3, seed=0))
     assert len(list(queue)) == 3
     assert len(list(queue)) == 3
-    assert len(list(queue)) == 3
+    assert len(queue) == 3
 
 
 def test_task_queue_filter_by_status():
-    """filter_by_status лениво отдаёт задачи с нужным статусом."""
+    """filter_by_status лениво отдаёт задачи с нужным статусом"""
     src = FakeApiSource("https://test.local")
     t_pending, t_done, _ = src._tasks
     t_done.start()
@@ -87,7 +80,7 @@ def test_task_queue_filter_by_status():
 
 
 def test_task_queue_filter_by_priority(tmp_path):
-    """filter_by_priority по FileSource."""
+    """filter_by_priority по FileSource"""
     path = tmp_path / "mix.txt"
     path.write_text(
         '{"payload": {}, "priority": 1}\n'
@@ -104,12 +97,26 @@ def test_task_queue_filter_by_priority(tmp_path):
 
 
 def test_task_queue_filter_by_ready():
-    """filter_by_ready: те же объекты Task в FakeApiSource сохраняют состояние."""
+    """filter_by_ready: те же объекты Task в FakeApiSource сохраняют состояние"""
     src = FakeApiSource("https://test.local")
     first, *_ = src._tasks
     first.start()
 
     queue = TaskQueue(src)
     ready = list(queue.filter_by_ready())
-
     assert len(ready) == 2
+
+
+def test_task_queue_iter_returns_new_iterator():
+    """__iter__ возвращает новый итератор каждый раз."""
+    queue = TaskQueue(GeneratorSource(3, seed=0))
+
+    iter1 = iter(queue)
+    iter2 = iter(queue)
+    assert iter1 is not iter2
+    assert next(iter1).payload == next(iter2).payload
+
+    queue2=TaskQueue(GeneratorSource(3)) #без сида
+    iter1=iter(queue2)
+    iter2=iter(queue2)
+    assert next(iter1).payload != next(iter2).payload

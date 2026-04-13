@@ -14,6 +14,8 @@ def main() -> None:
     gen_tasks1 = fetch_tasks(FileSource(str(file_path)))
     gen_tasks2 = fetch_tasks(GeneratorSource(2,seed=2))
     gen_tasks3 = fetch_tasks(FakeApiSource("https://example.com"))
+    #l_tasks3=list(gen_tasks3.get_tasks())
+    #l_tasks3[0].priority = 10
     q1=TaskQueue(gen_tasks1)
     q2 = TaskQueue(gen_tasks2)
     q3=TaskQueue(gen_tasks3)

@@ -45,12 +45,11 @@ class StatusDescriptor:
 class Task:
     """Модель задачи"""
     __slots__ = (
-        '_id: str',
-        '_payload: dict[str, Any]',
-        '_priority: int',
-        '_status: str',
-        '_time_created: datetime',
-    )
+        '_id',
+        '_payload',
+        '_priority',
+        '_status',
+        '_time_created',)
     priority= PriorityDescriptor()
     status= StatusDescriptor()
 
